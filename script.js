@@ -43,7 +43,7 @@ const copy = {
     cardKicker: "request the pleasure of your company<br>at the wedding celebrations of",
     sonOf: "Son of",
     daughterOf: "Daughter of",
-    groomParents: "Mrs. Jagruti & Mr. Jaiwant Vasudev Toraskar",
+    groomParents: "Mrs. Jagruti & Mr. Jaiwant Vasudeo Toraskar",
     brideParents: "Mrs. Sujata & Mr. Suresh Dhondhu Phanse",
     cardWhere: "Country Club Holidays · Andheri West",
     cardNote: "We humbly request you and your family to join us and bless the couple.",
@@ -172,7 +172,7 @@ const copy = {
     cardKicker: "विवाह सोहळ्यात<br>सहकुटुंब उपस्थित राहण्याची विनंती",
     sonOf: "सुपुत्र",
     daughterOf: "सुकन्या",
-    groomParents: "सौ. जागृती आणि श्री. जयवंत वासुदेव तोरस्कर",
+    groomParents: "सौ. जागृती आणि श्री. जयवंत वासुदेओ तोरस्कर",
     brideParents: "सौ. सुजाता आणि श्री. सुरेश धोंडू फणसे",
     cardWhere: "कंट्री क्लब हॉलिडेझ · अंधेरी पश्चिम",
     cardNote: "आपण सहकुटुंब, सहपरिवार उपस्थित राहून वधू-वरांस शुभाशीर्वाद द्यावेत, ही नम्र विनंती.",
@@ -900,16 +900,10 @@ function renderPhotoStack() {
   const offsets = stackOffsets(preview.length);
   preview.forEach((photo, index) => {
     const i = offsets[index] ?? 0;
-    const abs = Math.abs(i);
     const card = document.createElement("span");
     card.className = "photo-card";
-    card.style.setProperty("--x", `${i * 108}px`);
-    card.style.setProperty("--y", `${abs * 14}px`);
-    card.style.setProperty("--scale", String(1 - abs * 0.12));
-    card.style.setProperty("--x-hover", `${i * 120}px`);
-    card.style.setProperty("--y-hover", `${abs * 10}px`);
-    card.style.setProperty("--scale-hover", String(1 - abs * 0.1));
-    card.style.setProperty("--z", String(20 - abs));
+    card.style.setProperty("--i", String(i));
+    card.style.setProperty("--abs", String(Math.abs(i)));
     const img = document.createElement("img");
     img.src = photo.url;
     img.alt = photo.name ? `Photo by ${photo.name}` : "Wedding photo";

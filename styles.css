@@ -1330,6 +1330,8 @@ body[data-side="bride"] .event[data-side="bride"] { display: flex; }
 body[data-side="bride"] .event[data-side="groom"] { display: none; }
 body[data-side="groom"] .event[data-side="groom"] { display: flex; }
 body[data-side="groom"] .event[data-side="bride"] { display: none; }
+body[data-events="main"] .event[data-side="groom"],
+body[data-events="main"] .event[data-side="bride"] { display: none !important; }
 .event:hover { transform: translateY(-6px); }
 .event.featured {
   transform: translateY(-18px);
@@ -1511,6 +1513,7 @@ body[data-side="groom"] .event[data-side="bride"] { display: none; }
     radial-gradient(ellipse at 50% 0%, rgba(92, 33, 64, .08), transparent 55%),
     linear-gradient(180deg, #1a0f14 0%, #2a1520 42%, #3a1a28 100%);
   color: #f7e9d4;
+  overflow-x: hidden;
 }
 .memories .script { color: #f0d7a4; }
 .memories h2 { color: #fff6ea; }
@@ -1527,12 +1530,17 @@ body[data-side="groom"] .event[data-side="bride"] { display: none; }
 
 .photo-stack-wrap {
   margin: 42px auto 0;
-  max-width: 980px;
+  max-width: min(980px, 100%);
+  padding: 0 4px;
+  overflow: hidden;
 }
 .photo-stack {
+  --step: clamp(42px, 14vw, 100px);
+  --step-hover: clamp(48px, 15vw, 112px);
   position: relative;
-  width: min(920px, 100%);
-  height: clamp(280px, 48vw, 420px);
+  width: 100%;
+  max-width: 920px;
+  height: clamp(260px, 58vw, 400px);
   margin: 0 auto;
   border: 0;
   padding: 0;
@@ -1540,6 +1548,8 @@ body[data-side="groom"] .event[data-side="bride"] { display: none; }
   cursor: pointer;
   display: grid;
   place-items: center;
+  overflow: hidden;
+  isolation: isolate;
 }
 .photo-stack:focus-visible {
   outline: 2px solid #f0d7a4;
@@ -1554,14 +1564,16 @@ body[data-side="groom"] .event[data-side="bride"] { display: none; }
 }
 .photo-stack.has-photos .photo-stack-empty { display: none; }
 .photo-card {
+  --i: 0;
+  --abs: 0;
   position: absolute;
   left: 50%;
   top: 50%;
-  width: clamp(132px, 22vw, 210px);
-  height: clamp(200px, 34vw, 320px);
+  width: clamp(110px, 28vw, 190px);
+  height: clamp(168px, 42vw, 290px);
   border: 0;
   padding: 0;
-  border-radius: 24px;
+  border-radius: 22px;
   overflow: hidden;
   background: #2a1520;
   box-shadow:
@@ -1569,19 +1581,19 @@ body[data-side="groom"] .event[data-side="bride"] { display: none; }
     0 0 0 1px rgba(255, 244, 230, .12);
   transform:
     translate(-50%, -50%)
-    translateX(var(--x))
-    translateY(var(--y))
-    scale(var(--scale));
-  z-index: var(--z);
+    translateX(calc(var(--i) * var(--step)))
+    translateY(calc(var(--abs) * 12px))
+    scale(calc(1 - (var(--abs) * 0.12)));
+  z-index: calc(20 - var(--abs));
   transition: transform .35s ease, box-shadow .35s ease;
   pointer-events: none;
 }
 .photo-stack:hover .photo-card {
   transform:
     translate(-50%, -50%)
-    translateX(var(--x-hover))
-    translateY(var(--y-hover))
-    scale(var(--scale-hover));
+    translateX(calc(var(--i) * var(--step-hover)))
+    translateY(calc(var(--abs) * 8px))
+    scale(calc(1 - (var(--abs) * 0.1)));
 }
 .photo-card img {
   width: 100%;

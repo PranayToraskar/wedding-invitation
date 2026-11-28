@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Noto+Serif+Devanagari:wght@500;600;700&family=Outfit:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=19">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body class="is-sealed" data-side="groom">
 <script>
@@ -41,7 +41,8 @@
 
 <header class="nav">
   <a class="brand" href="#home"><span data-i18n="groomName">Pranay</span> <em data-i18n="weds">weds</em> <span data-i18n="brideName">Supriya</span></a>
-  <div class="lang" role="group" aria-label="Language">
+  <!-- Temporary: hide Marathi toggle. Remove hidden to show again. -->
+  <div class="lang" role="group" aria-label="Language" hidden>
     <button type="button" data-lang="en" aria-pressed="true">English</button>
     <button type="button" data-lang="mr" aria-pressed="false">मराठी</button>
   </div>
@@ -53,6 +54,7 @@
     <a href="#invitation" data-i18n="navInvite">Invitation</a>
     <a href="#events" data-i18n="navEvents">Events</a>
     <a href="#countdown" data-i18n="navCount">Countdown</a>
+    <a href="#memories" data-i18n="navMemories">Memories</a>
     <a href="#blessings" data-i18n="navBless">Blessings</a>
   </nav>
 </header>
@@ -211,21 +213,30 @@
       <p class="parents" data-i18n="brideParents">Mrs. Sujata &amp; Mr. Suresh Dhondhu Phanse</p>
 
       <div class="rule thin"><span>✧</span></div>
-      <div class="scratch" id="date-scratch">
-        <div class="scratch-burst" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <div class="scratch-lid" aria-hidden="true"></div>
-        <p class="scratch-secret" data-i18n="weddingDate">Sunday, 13 December 2026</p>
-        <canvas class="scratch-foil" id="date-foil" aria-hidden="true"></canvas>
-      </div>
-      <p class="scratch-hint-label" data-i18n="scratchHint">Scratch to reveal the date</p>
-      <p class="muhurat">
-        <span data-i18n="muhuratLabel">Wedding muhurat</span>
-        <strong data-i18n="muhuratTime">5:55 PM</strong>
-      </p>
       <p class="card-where" data-i18n="cardWhere">Country Club Holidays · Andheri West</p>
       <p class="patrika-note" data-i18n="cardNote">We humbly request you and your family to join us and bless the couple.</p>
       <p class="hash">#PranayWedsSupriya</p>
     </article>
+
+    <div class="date-reveal" id="date-reveal">
+      <p class="script" data-i18n="scratchScript">Shubh Muhurat</p>
+      <h3 class="date-reveal-title" data-i18n="scratchTitle">Reveal the wedding moment</h3>
+      <div class="divider"><span></span><i>✦</i><span></span></div>
+      <p class="lede date-reveal-lede" data-i18n="scratchLede">Scratch the foil below to uncover the wedding date and muhurat</p>
+      <div class="scratch scratch-lg" id="date-scratch">
+        <div class="scratch-burst" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="scratch-lid" aria-hidden="true"></div>
+        <div class="scratch-secret">
+          <p class="scratch-date" data-i18n="weddingDate">Sunday, 13 December 2026</p>
+          <p class="muhurat">
+            <span data-i18n="muhuratLabel">Wedding muhurat</span>
+            <strong data-i18n="muhuratTime">5:55 PM</strong>
+          </p>
+        </div>
+        <canvas class="scratch-foil" id="date-foil" aria-hidden="true"></canvas>
+      </div>
+      <p class="scratch-hint-label" data-i18n="scratchHint">Scratch to reveal date &amp; muhurat</p>
+    </div>
   </section>
 
   <section class="events reveal" id="events">
@@ -402,6 +413,51 @@
     </div>
   </section>
 
+  <section class="memories reveal" id="memories">
+    <p class="script" data-i18n="memoriesScript">Memories</p>
+    <h2 data-i18n="memoriesTitle">Guest photo album</h2>
+    <div class="divider"><span></span><i>✦</i><span></span></div>
+    <p class="lede" data-i18n="memoriesLede">Share the moments you capture, and browse the album together.</p>
+
+    <div class="photo-stack-wrap">
+      <button type="button" class="photo-stack" id="photo-stack" aria-haspopup="dialog" aria-controls="photo-lightbox" data-i18n-aria="openAlbum" aria-label="Open full album">
+        <span class="photo-stack-empty" id="photo-stack-empty" data-i18n="emptyPhotos">Be the first to share a wedding photo.</span>
+      </button>
+      <p class="photo-stack-hint" id="photo-stack-hint" hidden data-i18n="tapAlbum">Tap to view the full album</p>
+    </div>
+
+    <form id="photo-form" class="photo-form">
+      <label class="field">
+        <span data-i18n="photoName">Your name</span>
+        <input id="photo-name" name="name" maxlength="60" required placeholder="Your name" data-i18n-placeholder="namePh" autocomplete="name">
+      </label>
+      <label class="field photo-file-field">
+        <span data-i18n="photoPick">Choose a photo</span>
+        <input id="photo-file" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
+      </label>
+      <button class="btn-solid" id="photo-btn" type="submit" disabled data-i18n="uploadPhoto">Upload photo</button>
+      <p class="fine" id="photo-status" aria-live="polite"></p>
+    </form>
+
+    <form id="photo-admin-form" class="photo-admin-form" hidden>
+      <label class="field">
+        <span data-i18n="adminPassLabel">Admin password</span>
+        <input id="photo-admin-pass" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn-solid" id="photo-admin-btn" type="submit" data-i18n="adminUnlock">Unlock admin</button>
+      <p class="fine" id="photo-admin-status" aria-live="polite"></p>
+    </form>
+    <p class="photo-admin-badge" id="photo-admin-badge" hidden data-i18n="adminReady">Admin mode on — open the album to approve or delete photos</p>
+  </section>
+
+  <dialog class="photo-lightbox" id="photo-lightbox" aria-label="Wedding photo album">
+    <div class="photo-lightbox-bar">
+      <p data-i18n="albumTitle">Wedding album</p>
+      <button type="button" class="photo-lightbox-close" id="photo-lightbox-close" data-i18n="closeAlbum">Close</button>
+    </div>
+    <div class="photo-lightbox-grid" id="photo-lightbox-grid"></div>
+  </dialog>
+
   <section class="blessings reveal" id="blessings">
     <p class="script" data-i18n="blessScript">Blessings</p>
     <h2 data-i18n="blessTitle">Best wishes</h2>
@@ -437,6 +493,6 @@
 </main>
 
 <footer data-i18n="footer">Made with love for Pranay &amp; Supriya · 2026</footer>
-<script src="script.js?v=19"></script>
+<script src="script.js?v=28"></script>
 </body>
 </html>

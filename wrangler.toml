@@ -7,9 +7,18 @@ directory = "./"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 
-# Optional but recommended for durable shared blessings:
-# 1) npx wrangler kv namespace create WISHES
-# 2) paste the id below
-# [[kv_namespaces]]
-# binding = "WISHES"
-# id = "REPLACE_WITH_KV_ID"
+# Free photo gallery storage (Cloudflare R2)
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "wedding-photos"
+
+# Durable store for blessings (+ photo index backup)
+[[kv_namespaces]]
+binding = "WISHES"
+id = "2521f62e699a4447bd9365b6b85d021b"
+
+# Admin password for deleting guest photos
+# Open: your-site/?admin=1  then enter this password
+# To rotate later: npx wrangler secret put PHOTO_ADMIN_TOKEN
+[vars]
+PHOTO_ADMIN_TOKEN = "PranaySupriyaDelete2026"

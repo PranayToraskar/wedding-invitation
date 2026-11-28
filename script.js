@@ -1,12 +1,14 @@
 const VIVAH = new Date("2026-12-13T17:55:00+05:30");
 const LANG_KEY = "ps-lang";
-const WISH_API = (() => {
+const API_BASE = (() => {
   const host = location.hostname;
   if (host === "127.0.0.1" || host === "localhost") {
-    return "https://wedding-invitation.toraskar-pranay.workers.dev/api/wishes";
+    return "https://wedding-invitation.toraskar-pranay.workers.dev";
   }
-  return "/api/wishes";
+  return "";
 })();
+const WISH_API = `${API_BASE}/api/wishes`;
+const PHOTO_API = `${API_BASE}/api/photos`;
 
 const copy = {
   en: {
@@ -18,6 +20,7 @@ const copy = {
     navInvite: "Invitation",
     navEvents: "Events",
     navCount: "Countdown",
+    navMemories: "Memories",
     navBless: "Blessings",
     ganesha: "✦   With the blessings of Lord Ganesha   ✦",
     ganeshaPlain: "With the blessings of Lord Ganesha",
@@ -25,8 +28,11 @@ const copy = {
     openLetter: "Open the letter",
     seeEvents: "See the celebrations",
     scroll: "Scroll",
-    scratchHint: "Scratch to reveal the date",
-    dateHidden: "Scratch the letter for the date",
+    scratchHint: "Scratch to reveal date & muhurat",
+    scratchScript: "Shubh Muhurat",
+    scratchTitle: "Reveal the wedding moment",
+    scratchLede: "Scratch the foil below to uncover the wedding date and muhurat",
+    dateHidden: "Scratch below for the date",
     muhuratLabel: "Wedding muhurat",
     muhuratTime: "5:55 PM",
     closeDateHidden: "Mumbai",
@@ -97,7 +103,39 @@ const copy = {
     menuOpen: "Open menu",
     menuClose: "Close menu",
     musicPlay: "Play music",
-    musicMute: "Mute music"
+    musicMute: "Mute music",
+    memoriesScript: "Memories",
+    memoriesTitle: "Guest photo album",
+    memoriesLede: "Share the moments you capture, and browse the album together.",
+    emptyPhotos: "Be the first to share a wedding photo.",
+    tapAlbum: "Tap to view the full album",
+    openAlbum: "Open full album",
+    albumTitle: "Wedding album",
+    closeAlbum: "Close",
+    photoName: "Your name",
+    photoPick: "Choose a photo",
+    uploadPhoto: "Upload photo",
+    photoSending: "Uploading your photo…",
+    photoError: "Could not upload right now. Please try again.",
+    photoReady: "Photo added to the album. Thank you!",
+    photoPending: "Thanks! Your photo will appear in the gallery once the admin approves it.",
+    photoNeedFile: "Please choose a photo to upload.",
+    photoTooBig: "Please choose a smaller photo (under about 8 MB).",
+    adminPassLabel: "Admin password",
+    adminUnlock: "Unlock admin",
+    adminReady: "Admin mode on — open the album to approve or delete photos",
+    adminBadPass: "Wrong admin password.",
+    adminNotConfigured: "Admin password is not set on the server. Redeploy the Worker.",
+    adminChecking: "Checking password…",
+    adminUnlockError: "Could not unlock admin right now. Please redeploy and try again.",
+    deletePhoto: "Delete",
+    deleteMine: "Delete my photo",
+    deleteConfirm: "Delete this photo permanently?",
+    deleteError: "Could not delete this photo.",
+    approvePhoto: "Approve",
+    approveError: "Could not approve this photo.",
+    pendingBadge: "Pending",
+    photoReadyOwn: "Thanks! Your photo will appear in the gallery once the admin approves it."
   },
   mr: {
     groomName: "प्रणय",
@@ -108,6 +146,7 @@ const copy = {
     navInvite: "निमंत्रण",
     navEvents: "कार्यक्रम",
     navCount: "वेळ",
+    navMemories: "आठवणी",
     navBless: "आशीर्वाद",
     ganesha: "✦   ॥ श्री गणेशाय नमः ॥   ✦",
     ganeshaPlain: "॥ श्री गणेशाय नमः ॥",
@@ -115,8 +154,11 @@ const copy = {
     openLetter: "पत्र उघडा",
     seeEvents: "सोहळे पहा",
     scroll: "खाली पहा",
-    scratchHint: "तारीख उघडण्यासाठी खरडवा",
-    dateHidden: "पत्रावरील तारीख खरडवा",
+    scratchHint: "तारीख व मुहूर्त उघडण्यासाठी खरडवा",
+    scratchScript: "शुभ मुहूर्त",
+    scratchTitle: "विवाहाचा क्षण उघडा",
+    scratchLede: "खालील सोन्याच्या थराला खरडून विवाह तारीख आणि मुहूर्त पहा",
+    dateHidden: "खाली खरडून तारीख पहा",
     muhuratLabel: "विवाह मुहूर्त",
     muhuratTime: "सायं. ५:५५",
     closeDateHidden: "मुंबई",
@@ -187,7 +229,39 @@ const copy = {
     menuOpen: "मेनू उघडा",
     menuClose: "मेनू बंद करा",
     musicPlay: "संगीत सुरू करा",
-    musicMute: "संगीत बंद करा"
+    musicMute: "संगीत बंद करा",
+    memoriesScript: "आठवणी",
+    memoriesTitle: "पाहुण्यांचे छायाचित्र अल्बम",
+    memoriesLede: "तुम्ही काढलेले क्षण शेअर करा आणि अल्बम एकत्र पाहा.",
+    emptyPhotos: "लग्नाचे पहिले छायाचित्र शेअर करणारे व्हा.",
+    tapAlbum: "संपूर्ण अल्बम पाहण्यासाठी टॅप करा",
+    openAlbum: "संपूर्ण अल्बम उघडा",
+    albumTitle: "विवाह अल्बम",
+    closeAlbum: "बंद करा",
+    photoName: "तुमचे नाव",
+    photoPick: "छायाचित्र निवडा",
+    uploadPhoto: "छायाचित्र अपलोड करा",
+    photoSending: "छायाचित्र अपलोड होत आहे…",
+    photoError: "सध्या अपलोड करता आले नाही. पुन्हा प्रयत्न करा.",
+    photoReady: "छायाचित्र अल्बममध्ये जोडले. धन्यवाद!",
+    photoPending: "धन्यवाद! अॅडमिन मंजुरीनंतर तुमचे छायाचित्र गॅलरीत दिसेल.",
+    photoNeedFile: "कृपया अपलोड करण्यासाठी छायाचित्र निवडा.",
+    photoTooBig: "कृपया लहान छायाचित्र निवडा (सुमारे ८ MB पेक्षा कमी).",
+    adminPassLabel: "अॅडमिन पासवर्ड",
+    adminUnlock: "अॅडमिन अनलॉक करा",
+    adminReady: "अॅडमिन मोड सुरू — अल्बममध्ये मंजूर करा किंवा हटवा",
+    adminBadPass: "अॅडमिन पासवर्ड चुकीचा आहे.",
+    adminNotConfigured: "सर्व्हरवर अॅडमिन पासवर्ड सेट नाही. Worker पुन्हा deploy करा.",
+    adminChecking: "पासवर्ड तपासत आहोत…",
+    adminUnlockError: "अॅडमिन अनलॉक करता आले नाही. पुन्हा deploy करून प्रयत्न करा.",
+    deletePhoto: "हटवा",
+    deleteMine: "माझे छायाचित्र हटवा",
+    deleteConfirm: "हे छायाचित्र कायमचे हटवायचे?",
+    deleteError: "हे छायाचित्र हटवता आले नाही.",
+    approvePhoto: "मंजूर करा",
+    approveError: "हे छायाचित्र मंजूर करता आले नाही.",
+    pendingBadge: "प्रलंबित",
+    photoReadyOwn: "धन्यवाद! अॅडमिन मंजुरीनंतर तुमचे छायाचित्र गॅलरीत दिसेल."
   }
 };
 
@@ -407,8 +481,8 @@ function setupScratch() {
     }
     ctx.fillStyle = "#5c2140";
     ctx.font = lang === "mr"
-      ? "600 13px \"Noto Serif Devanagari\", serif"
-      : "600 11px Outfit, sans-serif";
+      ? "600 22px \"Noto Serif Devanagari\", serif"
+      : "600 18px Outfit, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const label = lang === "en" ? t("scratchHint").toUpperCase() : t("scratchHint");
@@ -427,18 +501,19 @@ function setupScratch() {
         }
       });
       if (line) lines.push(line);
-      return lines.slice(0, 2);
+      return lines.slice(0, 3);
     }
     const lines = lang === "en"
       ? (() => {
           const words = label.split(" ");
-          return words.length > 3
-            ? [words.slice(0, 3).join(" "), words.slice(3).join(" ")]
-            : [label];
+          if (words.length <= 3) return [label];
+          if (words.length <= 5) return [words.slice(0, 3).join(" "), words.slice(3).join(" ")];
+          return [words.slice(0, 3).join(" "), words.slice(3).join(" ")];
         })()
-      : wrapLine(label, w - 28);
-    const startY = h / 2 - ((lines.length - 1) * 9);
-    lines.forEach((line, index) => ctx.fillText(line, w / 2, startY + index * 18));
+      : wrapLine(label, w - 48);
+    const lineGap = lang === "mr" ? 28 : 26;
+    const startY = h / 2 - ((lines.length - 1) * lineGap) / 2;
+    lines.forEach((line, index) => ctx.fillText(line, w / 2, startY + index * lineGap));
   }
 
   function size() {
@@ -470,7 +545,7 @@ function setupScratch() {
     const p = point(event);
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 42, 0, Math.PI * 2);
     ctx.fill();
   }
   function clearedEnough() {
@@ -669,10 +744,404 @@ form.addEventListener("submit", async event => {
   }
 });
 
-applyLang(localStorage.getItem(LANG_KEY) || "en");
+const photoStack = $("#photo-stack");
+const photoStackEmpty = $("#photo-stack-empty");
+const photoStackHint = $("#photo-stack-hint");
+const photoForm = $("#photo-form");
+const photoName = $("#photo-name");
+const photoFile = $("#photo-file");
+const photoBtn = $("#photo-btn");
+const photoStatus = $("#photo-status");
+const photoLightbox = $("#photo-lightbox");
+const photoLightboxGrid = $("#photo-lightbox-grid");
+const photoLightboxClose = $("#photo-lightbox-close");
+const photoAdminForm = $("#photo-admin-form");
+const photoAdminPass = $("#photo-admin-pass");
+const photoAdminStatus = $("#photo-admin-status");
+const photoAdminBadge = $("#photo-admin-badge");
+const PHOTO_ADMIN_KEY = "ps-photo-admin";
+const PHOTO_OWN_KEY = "ps-photo-owned";
+let photoCache = [];
+let photoAdminToken = sessionStorage.getItem(PHOTO_ADMIN_KEY) || "";
+
+function setPhotoNote(key) {
+  if (!photoStatus) return;
+  photoStatus.textContent = t(key);
+}
+
+function setAdminNote(key) {
+  if (!photoAdminStatus) return;
+  photoAdminStatus.textContent = key ? t(key) : "";
+}
+
+function isPhotoAdmin() {
+  return Boolean(photoAdminToken);
+}
+
+function readOwnedPhotos() {
+  try {
+    const raw = localStorage.getItem(PHOTO_OWN_KEY);
+    const data = raw ? JSON.parse(raw) : {};
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeOwnedPhotos(map) {
+  localStorage.setItem(PHOTO_OWN_KEY, JSON.stringify(map));
+}
+
+function rememberOwnedPhoto(id, deleteToken) {
+  if (!id || !deleteToken) return;
+  const owned = readOwnedPhotos();
+  owned[id] = deleteToken;
+  writeOwnedPhotos(owned);
+}
+
+function forgetOwnedPhoto(id) {
+  const owned = readOwnedPhotos();
+  if (!owned[id]) return;
+  delete owned[id];
+  writeOwnedPhotos(owned);
+}
+
+function ownedDeleteToken(id) {
+  return readOwnedPhotos()[id] || "";
+}
+
+function canDeleteOwnedPhoto(id) {
+  return Boolean(ownedDeleteToken(id));
+}
+
+function syncPhotoAdminUi() {
+  const showGate = new URLSearchParams(location.search).get("admin") === "1";
+  if (photoAdminForm) photoAdminForm.hidden = !(showGate && !isPhotoAdmin());
+  if (photoAdminBadge) photoAdminBadge.hidden = !(showGate && isPhotoAdmin());
+  if (photoLightbox?.open) renderPhotoLightbox();
+  else renderPhotoStack();
+}
+
+function isPhotoApproved(photo) {
+  return photo && photo.approved !== false;
+}
+
+function visibleStackPhotos() {
+  return photoCache.filter(isPhotoApproved);
+}
+
+function visibleAlbumPhotos() {
+  const list = isPhotoAdmin() ? photoCache.slice() : visibleStackPhotos();
+  return list.sort((a, b) => {
+    if (isPhotoAdmin()) {
+      const byStatus = Number(isPhotoApproved(a)) - Number(isPhotoApproved(b));
+      if (byStatus !== 0) return byStatus;
+    }
+    return String(b.at || "").localeCompare(String(a.at || ""));
+  });
+}
+
+function shufflePick(list, count) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, count);
+}
+
+function stackOffsets(count) {
+  if (count <= 1) return [0];
+  if (count === 2) return [-1, 1];
+  if (count === 3) return [-1, 0, 1];
+  if (count === 4) return [-2, -1, 1, 2];
+  return [-2, -1, 0, 1, 2];
+}
+
+async function loadPhotos() {
+  try {
+    const headers = { Accept: "application/json" };
+    if (isPhotoAdmin()) headers["X-Admin-Token"] = photoAdminToken;
+    const res = await fetch(PHOTO_API, { headers });
+    if (!res.ok) throw new Error("bad status");
+    const list = await res.json();
+    photoCache = Array.isArray(list) ? list : [];
+    return photoCache;
+  } catch {
+    return photoCache;
+  }
+}
+
+function renderPhotoStack() {
+  if (!photoStack) return;
+  $$(".photo-card", photoStack).forEach(card => card.remove());
+  const approved = visibleStackPhotos();
+  const hasPhotos = approved.length > 0;
+  photoStack.classList.toggle("has-photos", hasPhotos);
+  if (photoStackHint) photoStackHint.hidden = !hasPhotos;
+  if (!hasPhotos) {
+    if (photoStackEmpty) photoStackEmpty.hidden = false;
+    return;
+  }
+  if (photoStackEmpty) photoStackEmpty.hidden = true;
+  const preview = shufflePick(approved, Math.min(5, approved.length));
+  const offsets = stackOffsets(preview.length);
+  preview.forEach((photo, index) => {
+    const i = offsets[index] ?? 0;
+    const abs = Math.abs(i);
+    const card = document.createElement("span");
+    card.className = "photo-card";
+    card.style.setProperty("--x", `${i * 108}px`);
+    card.style.setProperty("--y", `${abs * 14}px`);
+    card.style.setProperty("--scale", String(1 - abs * 0.12));
+    card.style.setProperty("--x-hover", `${i * 120}px`);
+    card.style.setProperty("--y-hover", `${abs * 10}px`);
+    card.style.setProperty("--scale-hover", String(1 - abs * 0.1));
+    card.style.setProperty("--z", String(20 - abs));
+    const img = document.createElement("img");
+    img.src = photo.url;
+    img.alt = photo.name ? `Photo by ${photo.name}` : "Wedding photo";
+    img.loading = "lazy";
+    card.append(img);
+    photoStack.append(card);
+  });
+}
+
+function renderPhotoLightbox() {
+  if (!photoLightboxGrid) return;
+  photoLightboxGrid.innerHTML = "";
+  visibleAlbumPhotos().forEach(photo => {
+    const figure = document.createElement("figure");
+    if (!isPhotoApproved(photo)) figure.classList.add("is-pending");
+    const img = document.createElement("img");
+    img.src = photo.url;
+    img.alt = photo.name ? `Photo by ${photo.name}` : "Wedding photo";
+    img.loading = "lazy";
+    const caption = document.createElement("figcaption");
+    caption.textContent = photo.name || "";
+    figure.append(img, caption);
+    if (!isPhotoApproved(photo)) {
+      const badge = document.createElement("span");
+      badge.className = "photo-pending-badge";
+      badge.textContent = t("pendingBadge");
+      figure.append(badge);
+    }
+    const actions = document.createElement("div");
+    actions.className = "photo-actions";
+    if (isPhotoAdmin() && !isPhotoApproved(photo)) {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.className = "photo-approve";
+      approve.textContent = t("approvePhoto");
+      approve.addEventListener("click", event => {
+        event.stopPropagation();
+        approvePhoto(photo.id);
+      });
+      actions.append(approve);
+    }
+    const mine = canDeleteOwnedPhoto(photo.id);
+    if (isPhotoAdmin() || mine) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "photo-delete";
+      del.textContent = isPhotoAdmin() ? t("deletePhoto") : t("deleteMine");
+      del.addEventListener("click", event => {
+        event.stopPropagation();
+        deletePhoto(photo.id);
+      });
+      actions.append(del);
+    }
+    if (actions.childNodes.length) figure.append(actions);
+    photoLightboxGrid.append(figure);
+  });
+}
+
+async function deletePhoto(id) {
+  if (!id) return;
+  const mineToken = ownedDeleteToken(id);
+  if (!isPhotoAdmin() && !mineToken) return;
+  if (!window.confirm(t("deleteConfirm"))) return;
+  try {
+    const headers = { Accept: "application/json" };
+    if (isPhotoAdmin()) headers["X-Admin-Token"] = photoAdminToken;
+    else headers["X-Delete-Token"] = mineToken;
+    const res = await fetch(`${PHOTO_API}/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "delete failed");
+    forgetOwnedPhoto(id);
+    photoCache = Array.isArray(data.photos) ? data.photos : photoCache.filter(item => item.id !== id);
+    renderPhotoStack();
+    renderPhotoLightbox();
+    if (!visibleAlbumPhotos().length) closePhotoAlbum();
+  } catch {
+    window.alert(t("deleteError"));
+  }
+}
+
+async function approvePhoto(id) {
+  if (!isPhotoAdmin() || !id) return;
+  try {
+    const res = await fetch(`${PHOTO_API}/${encodeURIComponent(id)}?approve=1`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "X-Admin-Token": photoAdminToken
+      }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "approve failed");
+    photoCache = Array.isArray(data.photos) ? data.photos : photoCache.map(item => (
+      item.id === id ? { ...item, approved: true } : item
+    ));
+    renderPhotoStack();
+    renderPhotoLightbox();
+  } catch {
+    window.alert(t("approveError"));
+  }
+}
+
+async function unlockPhotoAdmin(event) {
+  event.preventDefault();
+  const token = photoAdminPass?.value.trim() || "";
+  if (!token) return;
+  setAdminNote("adminChecking");
+  try {
+    const res = await fetch(`${PHOTO_API}?auth=1`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "X-Admin-Token": token
+      },
+      body: JSON.stringify({ token })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error("bad pass");
+    if (res.status === 503) throw new Error("not configured");
+    if (!res.ok) throw new Error(data.error || "unlock failed");
+    photoAdminToken = token;
+    sessionStorage.setItem(PHOTO_ADMIN_KEY, token);
+    if (photoAdminPass) photoAdminPass.value = "";
+    setAdminNote("");
+    await loadPhotos();
+    syncPhotoAdminUi();
+  } catch (error) {
+    photoAdminToken = "";
+    sessionStorage.removeItem(PHOTO_ADMIN_KEY);
+    const reason = String(error?.message || "");
+    if (reason === "bad pass") setAdminNote("adminBadPass");
+    else if (reason === "not configured") setAdminNote("adminNotConfigured");
+    else setAdminNote("adminUnlockError");
+    syncPhotoAdminUi();
+  }
+}
+
+function openPhotoAlbum() {
+  if (!photoLightbox || !visibleAlbumPhotos().length) return;
+  renderPhotoLightbox();
+  if (typeof photoLightbox.showModal === "function") photoLightbox.showModal();
+  else photoLightbox.setAttribute("open", "");
+}
+
+function closePhotoAlbum() {
+  if (!photoLightbox) return;
+  if (typeof photoLightbox.close === "function") photoLightbox.close();
+  else photoLightbox.removeAttribute("open");
+}
+
+async function compressPhoto(file) {
+  if (!window.createImageBitmap || !HTMLCanvasElement.prototype.toBlob) return file;
+  const bitmap = await createImageBitmap(file);
+  const maxEdge = 1600;
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+  const width = Math.max(1, Math.round(bitmap.width * scale));
+  const height = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+  if (!blob) return file;
+  return new File([blob], (file.name || "wedding").replace(/\.\w+$/, "") + ".jpg", {
+    type: "image/jpeg",
+    lastModified: Date.now()
+  });
+}
+
+function syncPhotoButton() {
+  if (!photoBtn) return;
+  photoBtn.disabled = !photoName?.value.trim() || !photoFile?.files?.length || photoBtn.dataset.busy === "1";
+}
+
+async function uploadPhoto() {
+  const name = photoName.value.trim();
+  const raw = photoFile.files?.[0];
+  if (!name || !raw) {
+    setPhotoNote("photoNeedFile");
+    return;
+  }
+  if (raw.size > 8 * 1024 * 1024) {
+    setPhotoNote("photoTooBig");
+    return;
+  }
+  photoBtn.dataset.busy = "1";
+  syncPhotoButton();
+  setPhotoNote("photoSending");
+  try {
+    const file = await compressPhoto(raw);
+    const body = new FormData();
+    body.append("name", name);
+    body.append("photo", file, file.name);
+    const res = await fetch(PHOTO_API, { method: "POST", body });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "upload failed");
+    if (data.photo?.id && data.photo?.deleteToken) {
+      rememberOwnedPhoto(data.photo.id, data.photo.deleteToken);
+    }
+    await loadPhotos();
+    photoForm.reset();
+    renderPhotoStack();
+    setPhotoNote("photoPending");
+  } catch {
+    setPhotoNote("photoError");
+  } finally {
+    photoBtn.dataset.busy = "0";
+    syncPhotoButton();
+  }
+}
+
+if (photoName) photoName.addEventListener("input", syncPhotoButton);
+if (photoFile) photoFile.addEventListener("change", syncPhotoButton);
+if (photoForm) {
+  photoForm.addEventListener("submit", event => {
+    event.preventDefault();
+    uploadPhoto();
+  });
+}
+if (photoStack) photoStack.addEventListener("click", openPhotoAlbum);
+if (photoLightboxClose) photoLightboxClose.addEventListener("click", closePhotoAlbum);
+if (photoLightbox) {
+  photoLightbox.addEventListener("click", event => {
+    if (event.target === photoLightbox) closePhotoAlbum();
+  });
+}
+if (photoAdminForm) photoAdminForm.addEventListener("submit", unlockPhotoAdmin);
+syncPhotoAdminUi();
+
+// Temporary: force English while Marathi toggle is hidden
+applyLang("en");
 setupScratch();
 wideQuery.addEventListener("change", () => renderWishes(false));
 loadWishes().then(() => renderWishes(false));
+loadPhotos().then(() => renderPhotoStack());
 setInterval(() => {
   loadWishes().then(() => renderWishes(false));
 }, 30000);
+setInterval(() => {
+  loadPhotos().then(() => renderPhotoStack());
+}, 45000);

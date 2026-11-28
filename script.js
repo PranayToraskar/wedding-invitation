@@ -113,14 +113,17 @@ const copy = {
     albumTitle: "Wedding album",
     closeAlbum: "Close",
     photoName: "Your name",
-    photoPick: "Choose a photo",
-    uploadPhoto: "Upload photo",
-    photoSending: "Uploading your photo…",
+    photoPick: "Choose photos",
+    uploadPhoto: "Upload photos",
+    photoSending: "Uploading your photos…",
+    photoSendingOne: "Uploading photo {current} of {total}…",
     photoError: "Could not upload right now. Please try again.",
     photoReady: "Photo added to the album. Thank you!",
-    photoPending: "Thanks! Your photo will appear in the gallery once the admin approves it.",
-    photoNeedFile: "Please choose a photo to upload.",
-    photoTooBig: "Please choose a smaller photo (under about 8 MB).",
+    photoPending: "Thanks! Your photos will appear in the gallery once the admin approves them.",
+    photoNeedFile: "Please choose at least one photo to upload.",
+    photoTooBig: "Please choose smaller photos (each under about 8 MB).",
+    photoTooMany: "Please upload up to 10 photos at a time.",
+    photoPartialError: "Some photos could not be uploaded. Please try those again.",
     adminPassLabel: "Admin password",
     adminUnlock: "Unlock admin",
     adminReady: "Admin mode on — open the album to approve or delete photos",
@@ -135,7 +138,7 @@ const copy = {
     approvePhoto: "Approve",
     approveError: "Could not approve this photo.",
     pendingBadge: "Pending",
-    photoReadyOwn: "Thanks! Your photo will appear in the gallery once the admin approves it."
+    photoReadyOwn: "Thanks! Your photos will appear in the gallery once the admin approves them."
   },
   mr: {
     groomName: "प्रणय",
@@ -239,14 +242,17 @@ const copy = {
     albumTitle: "विवाह अल्बम",
     closeAlbum: "बंद करा",
     photoName: "तुमचे नाव",
-    photoPick: "छायाचित्र निवडा",
-    uploadPhoto: "छायाचित्र अपलोड करा",
-    photoSending: "छायाचित्र अपलोड होत आहे…",
+    photoPick: "छायाचित्रे निवडा",
+    uploadPhoto: "छायाचित्रे अपलोड करा",
+    photoSending: "तुमची छायाचित्रे अपलोड होत आहेत…",
+    photoSendingOne: "छायाचित्र {current} / {total} अपलोड होत आहे…",
     photoError: "सध्या अपलोड करता आले नाही. पुन्हा प्रयत्न करा.",
     photoReady: "छायाचित्र अल्बममध्ये जोडले. धन्यवाद!",
-    photoPending: "धन्यवाद! अॅडमिन मंजुरीनंतर तुमचे छायाचित्र गॅलरीत दिसेल.",
-    photoNeedFile: "कृपया अपलोड करण्यासाठी छायाचित्र निवडा.",
-    photoTooBig: "कृपया लहान छायाचित्र निवडा (सुमारे ८ MB पेक्षा कमी).",
+    photoPending: "धन्यवाद! अॅडमिन मंजुरीनंतर तुमची छायाचित्रे गॅलरीत दिसतील.",
+    photoNeedFile: "कृपया अपलोड करण्यासाठी किमान एक छायाचित्र निवडा.",
+    photoTooBig: "कृपया लहान छायाचित्रे निवडा (प्रत्येक सुमारे ८ MB पेक्षा कमी).",
+    photoTooMany: "एकदात जास्तीत जास्त १० छायाचित्रे अपलोड करा.",
+    photoPartialError: "काही छायाचित्रे अपलोड झाली नाहीत. ती पुन्हा अपलोड करा.",
     adminPassLabel: "अॅडमिन पासवर्ड",
     adminUnlock: "अॅडमिन अनलॉक करा",
     adminReady: "अॅडमिन मोड सुरू — अल्बममध्ये मंजूर करा किंवा हटवा",
@@ -261,7 +267,7 @@ const copy = {
     approvePhoto: "मंजूर करा",
     approveError: "हे छायाचित्र मंजूर करता आले नाही.",
     pendingBadge: "प्रलंबित",
-    photoReadyOwn: "धन्यवाद! अॅडमिन मंजुरीनंतर तुमचे छायाचित्र गॅलरीत दिसेल."
+    photoReadyOwn: "धन्यवाद! अॅडमिन मंजुरीनंतर तुमची छायाचित्रे गॅलरीत दिसतील."
   }
 };
 
@@ -764,9 +770,15 @@ const PHOTO_OWN_KEY = "ps-photo-owned";
 let photoCache = [];
 let photoAdminToken = sessionStorage.getItem(PHOTO_ADMIN_KEY) || "";
 
-function setPhotoNote(key) {
+function setPhotoNote(key, vars) {
   if (!photoStatus) return;
-  photoStatus.textContent = t(key);
+  let text = t(key);
+  if (vars && typeof vars === "object") {
+    Object.keys(vars).forEach(name => {
+      text = text.replaceAll(`{${name}}`, String(vars[name]));
+    });
+  }
+  photoStatus.textContent = text;
 }
 
 function setAdminNote(key) {
@@ -1078,35 +1090,64 @@ function syncPhotoButton() {
   photoBtn.disabled = !photoName?.value.trim() || !photoFile?.files?.length || photoBtn.dataset.busy === "1";
 }
 
+function clearPhotoFileInput() {
+  if (!photoFile) return;
+  photoFile.value = "";
+}
+
+async function uploadOnePhoto(name, raw) {
+  if (raw.size > 8 * 1024 * 1024) throw new Error("too-big");
+  const file = await compressPhoto(raw);
+  const body = new FormData();
+  body.append("name", name);
+  body.append("photo", file, file.name);
+  const res = await fetch(PHOTO_API, { method: "POST", body });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "upload failed");
+  if (data.photo?.id && data.photo?.deleteToken) {
+    rememberOwnedPhoto(data.photo.id, data.photo.deleteToken);
+  }
+  return data;
+}
+
 async function uploadPhoto() {
   const name = photoName.value.trim();
-  const raw = photoFile.files?.[0];
-  if (!name || !raw) {
+  const files = photoFile.files ? Array.from(photoFile.files) : [];
+  if (!name || !files.length) {
     setPhotoNote("photoNeedFile");
     return;
   }
-  if (raw.size > 8 * 1024 * 1024) {
+  if (files.length > 10) {
+    setPhotoNote("photoTooMany");
+    return;
+  }
+  if (files.some(file => file.size > 8 * 1024 * 1024)) {
     setPhotoNote("photoTooBig");
     return;
   }
+
   photoBtn.dataset.busy = "1";
   syncPhotoButton();
   setPhotoNote("photoSending");
+
+  let uploaded = 0;
+  let failed = 0;
   try {
-    const file = await compressPhoto(raw);
-    const body = new FormData();
-    body.append("name", name);
-    body.append("photo", file, file.name);
-    const res = await fetch(PHOTO_API, { method: "POST", body });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "upload failed");
-    if (data.photo?.id && data.photo?.deleteToken) {
-      rememberOwnedPhoto(data.photo.id, data.photo.deleteToken);
+    for (let i = 0; i < files.length; i += 1) {
+      setPhotoNote("photoSendingOne", { current: i + 1, total: files.length });
+      try {
+        await uploadOnePhoto(name, files[i]);
+        uploaded += 1;
+      } catch {
+        failed += 1;
+      }
     }
     await loadPhotos();
-    photoForm.reset();
+    clearPhotoFileInput();
     renderPhotoStack();
-    setPhotoNote("photoPending");
+    if (uploaded && !failed) setPhotoNote("photoPending");
+    else if (uploaded && failed) setPhotoNote("photoPartialError");
+    else setPhotoNote("photoError");
   } catch {
     setPhotoNote("photoError");
   } finally {

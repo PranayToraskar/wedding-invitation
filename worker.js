@@ -290,7 +290,15 @@ async function handlePhotos(request, env) {
       if (!adminToken(env)) {
         return json({ error: "Admin password is not configured on the Worker" }, 503);
       }
-      if (!isPhotoAdmin(request, env)) {
+      let bodyToken = "";
+      try {
+        const body = await request.clone().json();
+        bodyToken = String(body?.token || "").trim();
+      } catch {
+        bodyToken = "";
+      }
+      const provided = requestAdminToken(request) || bodyToken;
+      if (!provided || provided !== adminToken(env)) {
         return json({ error: "Wrong admin password" }, 401);
       }
       return json({ ok: true });

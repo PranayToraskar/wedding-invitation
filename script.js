@@ -83,7 +83,7 @@ const copy = {
     seconds: "Seconds",
     blessScript: "Blessings",
     blessTitle: "Best wishes",
-    blessLede: "Leave a warm wish for Pranay and Supriya.",
+    blessLede: "Leave a warm wish for Pranay and Supriya · drag the notes around",
     yourName: "Your name",
     yourBlessing: "Your blessing",
     namePh: "Your name",
@@ -93,6 +93,8 @@ const copy = {
     wishSending: "Sending your blessing…",
     wishError: "Could not save right now. Please try again.",
     emptyWish: "Be the first to bless Pranay & Supriya.",
+    thanksBless: "Thanks {name} for your blessings",
+    thankYou: "Thank you {name}",
     closeBless: "Shubhamangal Savadhan",
     closeLead: "Your presence and blessings are the most precious gifts.",
     withLove: "With love from",
@@ -212,7 +214,7 @@ const copy = {
     seconds: "सेकंद",
     blessScript: "आशीर्वाद",
     blessTitle: "शुभेच्छा",
-    blessLede: "प्रणय आणि सुप्रिया यांच्यासाठी मनःपूर्वक शुभेच्छा लिहा.",
+    blessLede: "प्रणय आणि सुप्रिया यांच्यासाठी मनःपूर्वक शुभेच्छा लिहा · नोट्स ओढून पहा",
     yourName: "तुमचे नाव",
     yourBlessing: "तुमचा आशीर्वाद",
     namePh: "तुमचे नाव",
@@ -222,6 +224,8 @@ const copy = {
     wishSending: "आशीर्वाद पाठवत आहोत…",
     wishError: "सध्या जतन करता आले नाही. पुन्हा प्रयत्न करा.",
     emptyWish: "प्रणय आणि सुप्रिया यांना आशीर्वाद देणारे पहिले व्हा.",
+    thanksBless: "आभार {name}, तुमच्या आशीर्वादाबद्दल",
+    thankYou: "धन्यवाद {name}",
     closeBless: "॥ शुभमंगल सावधान ॥",
     closeLead: "तुमची उपस्थिती आणि आशीर्वाद हीच सर्वात मौल्यवान भेट आहे.",
     withLove: "प्रेमपूर्वक",
@@ -343,6 +347,10 @@ function applyLang(next) {
   localStorage.setItem(LANG_KEY, lang);
   scratchStarted = false;
   if (typeof paintFoil === "function") paintFoil();
+  if (typeof renderThanks === "function") renderThanks();
+  if (typeof setWishNote === "function" && wishStatus && !wishBtn?.dataset?.busy) {
+    setWishNote("wishNote");
+  }
 }
 
 document.querySelectorAll(".lang button").forEach(btn => {
@@ -612,12 +620,22 @@ spySections.forEach(section => spy.observe(section));
 
 const wall = $("#wish-wall");
 const wishStatus = $("#wish-status");
+const thanksViewport = $("#thanks-viewport");
+const thanksTrack = $("#thanks-track");
 const wideQuery = window.matchMedia("(min-width: 641px)");
 let wishCache = [];
 
 function setWishNote(key) {
   if (!wishStatus) return;
   wishStatus.textContent = t(key);
+}
+
+function fillTemplate(key, vars) {
+  let text = t(key);
+  Object.keys(vars || {}).forEach(name => {
+    text = text.replaceAll(`{${name}}`, String(vars[name]));
+  });
+  return text;
 }
 
 async function loadWishes() {
@@ -644,11 +662,54 @@ async function saveWish(entry) {
   return wishCache;
 }
 
+function renderThanks() {
+  if (!thanksViewport || !thanksTrack) return;
+  const names = wishCache
+    .map(wish => String(wish.name || "").trim())
+    .filter(Boolean)
+    .slice(-60);
+  if (!names.length) {
+    thanksViewport.hidden = true;
+    thanksTrack.innerHTML = "";
+    thanksTrack.style.animationDuration = "";
+    return;
+  }
+
+  function buildGroup() {
+    const group = document.createElement("div");
+    group.className = "thanks-group";
+    names.forEach((name, index) => {
+      const key = index % 2 === 0 ? "thanksBless" : "thankYou";
+      const item = document.createElement("span");
+      item.className = "thanks-item" + (index % 2 === 0 ? " is-warm" : " is-calm");
+      const parts = fillTemplate(key, { name: "\u0000" }).split("\u0000");
+      if (parts[0]) item.append(document.createTextNode(parts[0]));
+      const strong = document.createElement("strong");
+      strong.textContent = name;
+      item.append(strong);
+      if (parts[1]) item.append(document.createTextNode(parts[1]));
+      const sep = document.createElement("span");
+      sep.className = "thanks-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "✦";
+      group.append(item, sep);
+    });
+    return group;
+  }
+
+  thanksTrack.innerHTML = "";
+  thanksTrack.append(buildGroup(), buildGroup());
+  thanksViewport.hidden = false;
+  const seconds = Math.max(36, Math.min(120, names.length * 3.2));
+  thanksTrack.style.animationDuration = seconds + "s";
+}
+
 function renderWishes(popLast) {
   const list = wishCache.slice(-40).reverse();
   wall.innerHTML = "";
   wall.style.minHeight = "";
   wall.classList.toggle("has-notes", list.length > 0);
+  renderThanks();
   if (!list.length) {
     const empty = document.createElement("p");
     empty.className = "empty-wishes";
@@ -660,6 +721,7 @@ function renderWishes(popLast) {
     const note = document.createElement("article");
     note.className = "note" + (popLast && index === 0 ? " pop" : "");
     note.style.setProperty("--tilt", ((index % 5) - 2) * 0.7 + "deg");
+    note.style.setProperty("--wave-delay", (index % 7) * -0.55 + "s");
     const name = document.createElement("strong");
     name.textContent = wish.name;
     const text = document.createElement("p");
@@ -696,6 +758,7 @@ function enableDrag(note) {
     if (!wideQuery.matches || event.button !== 0) return;
     freezeNotes();
     dragging = true;
+    note.classList.add("is-dragging");
     note.setPointerCapture(event.pointerId);
     const rect = note.getBoundingClientRect();
     dx = event.clientX - rect.left;
@@ -713,7 +776,10 @@ function enableDrag(note) {
     note.style.left = Math.min(Math.max(0, x), maxX) + "px";
     note.style.top = Math.min(Math.max(0, y), maxY) + "px";
   });
-  function end() { dragging = false; }
+  function end() {
+    dragging = false;
+    note.classList.remove("is-dragging");
+  }
   note.addEventListener("pointerup", end);
   note.addEventListener("pointercancel", end);
 }
